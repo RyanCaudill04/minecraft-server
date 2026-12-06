@@ -109,7 +109,7 @@ jobs:
       # The site checks share this job's checkout and Go toolchain rather
       # than paying for their own runners, and run only when their scope
       # changed.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: needs.changes.outputs.play == 'true' || needs.changes.outputs.admin == 'true' || needs.changes.outputs.infra == 'true'
         with:
           node-version: 24
@@ -204,7 +204,7 @@ jobs:
         with:
           go-version-file: web/go.mod
           cache: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - name: Install Playwright and Chromium
@@ -556,7 +556,7 @@ jobs:
         with:
           go-version-file: web/go.mod
           cache: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - name: Build
