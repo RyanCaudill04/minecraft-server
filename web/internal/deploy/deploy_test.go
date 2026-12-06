@@ -691,6 +691,57 @@ func TestUpgradeRemovesDroppedUnits(t *testing.T) {
 	}
 }
 
+// A timer the release still ships but no longer lists in "timers" is how a
+// release pauses one (mc-backup.timer): it is stopped and disabled, and its
+// file stays linked so listing it again resumes it.
+func TestUpgradePausesATimerItStillShips(t *testing.T) {
+	running := Manifest{
+		Units:    []string{"play.service", "mc-agent.timer", "backup.service", "backup.timer"},
+		Services: []string{"play.service"},
+		Timers:   []string{"mc-agent.timer", "backup.timer"},
+	}
+	paused := running
+	paused.Timers = []string{"mc-agent.timer"}
+
+	h := newHarness(t)
+	h.publishWith(t, "r1", "/ok", running)
+	if err := h.d.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	h.takeCalls()
+
+	h.publishWith(t, "r2", "/ok", paused)
+	if err := h.d.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	calls := h.takeCalls()
+	if disabledAt(calls, "backup.timer") < 0 {
+		t.Errorf("backup.timer wasn't stopped and disabled: %q", calls)
+	}
+	if disabledAt(calls, "mc-agent.timer") >= 0 {
+		t.Errorf("mc-agent.timer was stopped: %q", calls)
+	}
+	for _, c := range calls {
+		if strings.HasPrefix(c, "enable") && strings.Contains(c, "backup.timer") {
+			t.Errorf("backup.timer was enabled again: %q", c)
+		}
+	}
+	for _, unit := range []string{"backup.timer", "backup.service"} {
+		if !h.linked(unit) {
+			t.Errorf("%s was unlinked, but r2 still ships it", unit)
+		}
+	}
+
+	// Listing it again resumes it.
+	h.publishWith(t, "r3", "/ok", running)
+	if err := h.d.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(h.takeCalls(), "enable --now mc-agent.timer backup.timer") {
+		t.Error("r3 didn't enable backup.timer again")
+	}
+}
+
 func TestRollbackRemovesTheFailedReleasesUnits(t *testing.T) {
 	h := newHarness(t)
 	h.d.HealthTimeout = 300 * time.Millisecond

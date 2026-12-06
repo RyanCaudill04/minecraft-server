@@ -1,6 +1,11 @@
 # Runs mc-backup.service nightly, when the server is most likely asleep
 # (LazyMC stops Paper after 5 idle minutes), so usually no RCON is needed.
 # Persistent catches up on a night the Pi was off.
+#
+# Paused: deploy/release.json still ships this unit but leaves it out of
+# "timers", so mc-agent disables and stops it. Add it back there to resume
+# nightly backups. Run now in admin, or systemctl --user start mc-backup,
+# still works while it's paused.
 
 [Unit]
 Description=Nightly Minecraft world backup
