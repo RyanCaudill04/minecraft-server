@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Backs up the Minecraft world to a timestamped .tar.gz, checks the archive,
-# and removes backups older than BACKUP_KEEP_DAYS unless they're kept. Run nightly by mc-backup.timer; safe to run by hand.
+# and removes backups older than BACKUP_KEEP_DAYS unless they're kept. Run by
+# mc-backup.service, which nothing schedules; safe to run by hand.
 #
 # Getting a consistent copy:
 #   - Paper asleep (LazyMC stopped it, or froze it with SIGSTOP, which is

@@ -49,8 +49,8 @@ The Pi runs three containers with Docker Compose
   and exits, and Docker starts it again.
 - **admin's controls** start and stop the `mc-server` container through the
   Docker socket. From its container, admin can't run `mc-backup.service` or
-  change the Pi's firmware settings: the nightly backup still runs on the
-  host, and the Pi settings show read-only.
+  change the Pi's firmware settings: start a backup on the host with
+  `systemctl --user start mc-backup`, and the Pi settings show read-only.
 
 Day to day, on the Pi:
 
@@ -192,9 +192,10 @@ running it again with `--checkout ~/src/minecraft-server` finishes the job.
 
 ## Backups
 
-`mc-backup.timer` runs [`deploy/backup/mc-backup.sh`](deploy/backup/mc-backup.sh)
-every night at about 04:30. It ships in the release, so mc-agent installs and
-updates it like the containers. It never starts, stops or waits on
+`mc-backup.service` runs [`deploy/backup/mc-backup.sh`](deploy/backup/mc-backup.sh).
+Nothing schedules it: backups run only when you start one, from admin or
+with `systemctl --user start mc-backup`. It ships in the release, so
+mc-agent installs and updates it like the containers. It never starts, stops or waits on
 the `mc-server` container. Each run writes
 `~/backups/minecraft/world-YYYYmmdd-HHMMSS.tar.gz` with a `.sha256` file next
 to it, checks the archive, and removes backups 10 days old or older, except
@@ -203,7 +204,7 @@ ones flagged for safe keeping. An archive holds `world`,
 (`server.properties`, `ops.json`, `whitelist.json`, the ban lists and
 `usercache.json`).
 
-- **Paper asleep** (the usual case at night): the world is copied as-is.
+- **Paper asleep** (the usual case when nobody is on): the world is copied as-is.
   LazyMC sleeps Paper by freezing its process, which counts as asleep: a
   frozen Paper writes nothing.
 - **Paper awake, RCON on:** saving is paused with `save-off` and
@@ -234,10 +235,9 @@ size and when the cleanup will remove it. From there you can:
   can't be deleted until the flag is removed. The flag is a
   `<archive>.keep` file next to the archive.
 - **Download** or **delete** one.
-- **Back up now**, which starts `mc-backup.service` the same way the timer
-  does.
+- **Back up now**, which starts `mc-backup.service`.
 
-Only the nightly `world-*` backups are cleaned up; others in the folder,
+Only the `world-*` backups are cleaned up, each time a backup runs; others in the folder,
 such as `pre-migrate-*` from `scripts/migrate-server-dir.sh`, stay until
 you delete them.
 
