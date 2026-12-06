@@ -1,5 +1,6 @@
-# Backs up the Minecraft world (deploy/backup/mc-backup.sh). Run nightly by
-# mc-backup.timer; run one now with: systemctl --user start mc-backup
+# Backs up the Minecraft world (deploy/backup/mc-backup.sh). Nothing runs it
+# on a schedule: start one with systemctl --user start mc-backup, or with
+# Back up now in admin.
 #
 # Deliberately has no dependency on minecraft.service: a backup never
 # starts, stops or waits on the server, and a failed backup only shows up

@@ -337,7 +337,7 @@ jobs:
           mkdir -p "$current" "$HOME/minecraft_server"
           tar -xzf "$RUNNER_TEMP/dist/release.tar.gz" -C "$current"
           units=$(mktemp -d)
-          cp "$current"/deploy/systemd/{mc-containers.service,mc-agent.service,mc-agent.timer,mc-backup.service,mc-backup.timer} "$units/"
+          cp "$current"/deploy/systemd/{mc-containers.service,mc-agent.service,mc-agent.timer,mc-backup.service} "$units/"
           systemd-analyze --user --man=no verify "$units"/*
           # compose.yaml as stack.sh fills it in, for the ports below.
           mkdir -p "$HOME/minecraft_server"

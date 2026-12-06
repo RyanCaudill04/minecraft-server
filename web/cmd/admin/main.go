@@ -56,7 +56,7 @@
 // development, -dev-user skips the token check instead.
 //
 // Backups are read from BACKUP_DIR (default ~/backups/minecraft), and
-// BACKUP_KEEP_DAYS says how long the nightly cleanup keeps them (default
+// BACKUP_KEEP_DAYS says how long the cleanup keeps them (default
 // 10), the same settings mc-backup.sh reads from host.env. -backups and
 // -backup-keep-days override them.
 //
@@ -414,7 +414,7 @@ func main() {
 	rconAddr := flag.String("rcon", "127.0.0.1:25575", "Paper's RCON address (answers only while awake)")
 	logPath := flag.String("logs", "", "Paper's log file (default: logs/latest.log in -server)")
 	backupDir := flag.String("backups", envOr(filepath.Join(home, "backups", "minecraft"), "MC_BACKUP_DIR", "BACKUP_DIR"), "folder mc-backup.sh writes world backups to")
-	keepDays := flag.Int("backup-keep-days", backups.DefaultKeepDays, "days the nightly cleanup keeps a backup that isn't flagged (default: BACKUP_KEEP_DAYS, else 10)")
+	keepDays := flag.Int("backup-keep-days", backups.DefaultKeepDays, "days the cleanup keeps a backup that isn't flagged (default: BACKUP_KEEP_DAYS, else 10)")
 	container := flag.String("container", "", "control this Docker container (e.g. "+control.Container+") instead of minecraft.service; also turns off what only the host can do")
 	dockerSocket := flag.String("docker", control.DockerSocket, "the Docker Engine API's socket, for -container")
 	hostRoot := flag.String("host-root", "", "where the host's /proc and /sys are mounted (default: the real ones)")
@@ -458,7 +458,7 @@ func main() {
 		hostRoot: *hostRoot,
 		backups: &backups.Store{
 			Dir: *backupDir, KeepDays: *keepDays,
-			// Only the nightly backups, named after the world, are cleaned
+			// Only mc-backup's own backups, named after the world, are cleaned
 			// up. Read once: level-name rarely changes, and admin restarts
 			// with every deploy.
 			Level: backups.LevelName(filepath.Join(*serverDir, "server.properties")),

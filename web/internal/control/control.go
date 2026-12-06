@@ -10,7 +10,7 @@
 //
 // systemctl always gets fixed arguments: the action is one of three
 // constants and the unit is checked against an allowlist, so nothing from
-// a request ever reaches the command line. BackupUnit, the nightly backup,
+// a request ever reaches the command line. BackupUnit, the world backup,
 // may only be started.
 package control
 

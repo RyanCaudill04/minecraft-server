@@ -1041,7 +1041,7 @@ for (const form of document.querySelectorAll(".player-form")) {
 
 // ---------- Backups ----------
 
-const BACKUPS_MS = 30_000; // the list (a new one appears nightly)
+const BACKUPS_MS = 30_000; // the list
 const BACKUP_RUN_MS = 3_000; // while a backup runs
 const DAY_MS = 86_400_000;
 
@@ -1085,7 +1085,7 @@ function fmtUntil(iso) {
 const BACKUP_UNIT = {
   activating: ["busy", "Backing up now…"],
   failed: ["failed", "The last run failed. See journalctl --user-unit mc-backup."],
-  inactive: ["on", "Runs nightly at about 04:30."],
+  inactive: ["on", "Not scheduled. Back up now to make one."],
 };
 
 function renderBackups() {
@@ -1102,8 +1102,8 @@ function renderBackups() {
   $("backup-free").textContent = d?.free != null ? fmtBytes(d.free) : "–";
 
   // admin's container can't reach the host's systemd, so there's no unit
-  // state there and Run now stays off; the nightly timer still runs.
-  const [run, runText] = BACKUP_UNIT[d?.unit?.active] ?? ["unknown", d ? "Runs nightly on the host at about 04:30. Start one there with systemctl --user start mc-backup." : "Couldn't read the backups."];
+  // state there and Run now stays off.
+  const [run, runText] = BACKUP_UNIT[d?.unit?.active] ?? ["unknown", d ? "Not scheduled. Start one on the host with systemctl --user start mc-backup." : "Couldn't read the backups."];
   document.querySelector(".backup-run").dataset.run = run;
   $("backup-run-state").textContent = runText;
   const runBtn = $("backup-run");
@@ -1113,7 +1113,7 @@ function renderBackups() {
 
   let empty = "";
   if (!d) empty = "Couldn't read the backup folder.";
-  else if (!list.length) empty = "No backups yet. The first one runs tonight, or back up now.";
+  else if (!list.length) empty = "No backups yet. Back up now to make one.";
   else if (!can) empty = data.me?.locked ?? "";
   $("backup-empty").textContent = empty;
   $("backup-empty").hidden = !empty;
@@ -1153,14 +1153,14 @@ function renderBackupList(list, can) {
         badge.dataset.kind = "kept";
         badge.textContent = "Kept";
       } else if (!b.expires) {
-        // Not a nightly backup (e.g. pre-migrate): the cleanup leaves it.
+        // Not one of mc-backup's own (e.g. pre-migrate): the cleanup leaves it.
         badge.textContent = "Not auto-removed";
-        badge.title = "Only the nightly backups are cleaned up. Delete this one when you no longer need it.";
+        badge.title = "Only mc-backup's own backups are cleaned up. Delete this one when you no longer need it.";
       } else {
         const soon = new Date(b.expires) - Date.now() < 2 * DAY_MS;
         badge.dataset.kind = soon ? "expiring" : "";
         badge.textContent = `Removed ${fmtUntil(b.expires)}`;
-        badge.title = `The nightly cleanup removes it after ${fmtDate(b.expires)}.`;
+        badge.title = `The first backup after ${fmtDate(b.expires)} removes it.`;
       }
 
       const actions = document.createElement("span");

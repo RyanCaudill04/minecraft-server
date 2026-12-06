@@ -18,8 +18,8 @@ import (
 
 // Backups is the JSON body of GET /api/backups.
 type Backups struct {
-	// KeepDays is how old a backup gets before the nightly cleanup
-	// removes it, unless it's kept.
+	// KeepDays is how old a backup gets before the cleanup that
+	// runs with each backup removes it, unless it's kept.
 	KeepDays  int              `json:"keep_days"`
 	Backups   []backups.Backup `json:"backups"` // newest first
 	TotalSize int64            `json:"total_size"`
