@@ -56,8 +56,8 @@ type Backup struct {
 	Created  time.Time `json:"created"`  // from the name, in the Pi's local time
 	Keep     bool      `json:"keep"`     // flagged for safe keeping
 	Checksum bool      `json:"checksum"` // has its .sha256 file
-	// Expires is when the nightly cleanup may remove it; zero if it's
-	// kept, or if it isn't one of the nightly backups, which the cleanup
+	// Expires is when the cleanup (it runs with each backup) may remove
+	// it; zero if it's kept, or if it isn't one of mc-backup's own, which the cleanup
 	// never removes.
 	Expires time.Time `json:"expires,omitzero"`
 }
@@ -66,7 +66,7 @@ type Backup struct {
 type Store struct {
 	Dir      string
 	KeepDays int
-	// Level is the world's level-name; the nightly backups are named
+	// Level is the world's level-name; mc-backup's own backups are named
 	// <Level>-YYYYmmdd-HHMMSS.tar.gz. Empty means "world".
 	Level string
 }
